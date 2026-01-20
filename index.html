@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: white;
+        }
+        #avatar-container {
+            margin: 20px;
+        }
+        .btn {
+            width: 300px;
+            height: 300px;
+            font-size: 0;
+            border: 3px solid #333;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        #start-btn:hover, #stop-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        #start-btn:active, #stop-btn:active {
+            transform: scale(0.95);
+        }
+        .mic-icon {
+            width: 150px;
+            height: 150px;
+            fill: #333;
+        }
+    </style>
+</head>
+<body>
+    <img src="https://www.startpage.com/av/proxy-image?piurl=https%3A%2F%2Fvectorseek.com%2Fwp-content%2Fuploads%2F2023%2F08%2FSteinel-Logo-Vector.svg-.png&sp=1768920979Tdc6f7291221d3eb702172c8da413e47f442fcd58204cb363ed617649c6e56546" alt="Eleven Labs Logo" width="500"/><br/>
+    
+    <div id="avatar-container">
+        <button id="start-btn" class="btn" aria-label="Start Conversation">
+            <svg class="mic-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+        </button>
+        <button id="stop-btn" class="btn" style="display:none;" aria-label="Stop Conversation">
+            <svg class="mic-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                <line x1="4" y1="4" x2="20" y2="20" stroke="#333" stroke-width="2"/>
+            </svg>
+        </button>
+    </div>
+
+    <script type="module">
+        import { Conversation } from 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@0.5.0/+esm';
+        
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        let conversation = null;
+
+        startBtn.addEventListener('click', async () => {
+            try {
+                // Request microphone permission explicitly
+                await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                conversation = await Conversation.startSession({
+                    agentId: "agent_2001kfbd4tsvewdsxfeyvp6tt94k",
+                    onConnect: () => {
+                        console.log('Connected to ElevenLabs');
+                        startBtn.style.display = 'none';
+                        stopBtn.style.display = 'inline-flex';
+                    },
+                    onDisconnect: () => {
+                        console.log('Disconnected');
+                        startBtn.style.display = 'inline-flex';
+                        stopBtn.style.display = 'none';
+                    },
+                    onError: (error) => {
+                        console.error('Error:', error);
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to start conversation:', error);
+                alert('Microphone access is required. Please grant permission and try again.');
+            }
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (conversation) {
+                conversation.endSession();
+            }
+        });
+    </script>
+</body>
+</html>
